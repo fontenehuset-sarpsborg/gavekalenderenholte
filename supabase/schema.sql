@@ -87,11 +87,13 @@ create table public.notification_log (
 create or replace function public.touch() returns trigger language plpgsql as $$
 begin
   new.updated_at := now();
-  if tg_table_name = 'gifts' and (tg_op = 'INSERT' or new.status is distinct from old.status) then
-    if new.status = 'locked' and new.locked_at is null then new.locked_at := now(); end if;
-    if new.status = 'bought' and new.bought_at is null then new.bought_at := now(); end if;
-    if new.status = 'sent'   and new.sent_at   is null then new.sent_at   := now(); end if;
-    if new.status = 'given'  and new.given_at  is null then new.given_at  := now(); end if;
+  if tg_table_name = 'gifts' then
+    if tg_op = 'INSERT' or new.status is distinct from old.status then
+      if new.status = 'locked' and new.locked_at is null then new.locked_at := now(); end if;
+      if new.status = 'bought' and new.bought_at is null then new.bought_at := now(); end if;
+      if new.status = 'sent'   and new.sent_at   is null then new.sent_at   := now(); end if;
+      if new.status = 'given'  and new.given_at  is null then new.given_at  := now(); end if;
+    end if;
   end if;
   return new;
 end $$ set search_path = public;
